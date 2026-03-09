@@ -1,0 +1,124 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Invisible drag zone covering the whole window */
+.drag-zone {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  -webkit-app-region: drag;
+}
+
+.mmr-container {
+  position: relative;
+  z-index: 1;
+  background: rgba(10, 15, 30, 0.82);
+  border: 1px solid rgba(63, 116, 255, 0.35);
+  border-radius: 12px;
+  padding: 10px 20px;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 140px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.mmr-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.mmr-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.mmr-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 12px rgba(63, 116, 255, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rank-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.04em;
+}
+
+.delta-row {
+  margin-top: 2px;
+  transition: opacity 0.4s ease;
+}
+
+.delta-row.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.delta-value {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta-positive {
+  color: #2ecc71;
+}
+
+.delta-positive::before {
+  content: '▲ +';
+}
+
+.delta-negative {
+  color: #e84057;
+}
+
+.delta-negative::before {
+  content: '▼ ';
+}
+
+/* Loading / error states */
+.mmr-value.loading {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 16px;
+}
+
+.mmr-value.error {
+  color: #e84057;
+  font-size: 14px;
+}

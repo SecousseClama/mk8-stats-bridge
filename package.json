@@ -1,0 +1,14 @@
+{
+  "name": "mk8-stats-bridge",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "setup": "node src/setupAppwrite.js",
+    "replay": "node src/replayLogs.js"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "node-appwrite": "^14.1.0"
+  }
+}

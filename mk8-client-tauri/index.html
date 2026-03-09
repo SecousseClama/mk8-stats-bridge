@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MK8 Client</title>
+    <link rel="stylesheet" href="/src/shell.css" />
+  </head>
+  <body>
+    <!-- Main website iframe -->
+    <iframe
+      id="webFrame"
+      src="https://mk8.secousse.ovh"
+      allow="clipboard-write"
+    ></iframe>
+
+    <!-- Floating watcher control panel -->
+    <div id="watcherPanel" class="panel collapsed">
+      <button id="panelToggle" class="panel-toggle" title="Watcher MK8">
+        <span class="toggle-icon">🏁</span>
+        <span class="toggle-badge" id="statusBadge"></span>
+      </button>
+
+      <div class="panel-body">
+        <div class="panel-header">
+          <h3>MK8 Watcher</h3>
+          <div class="panel-actions">
+            <button id="refreshBtn" class="icon-btn" title="Rafraîchir">↻</button>
+            <button id="minimizePanel" class="icon-btn" title="Réduire">─</button>
+          </div>
+        </div>
+
+        <div class="panel-content">
+          <!-- Status -->
+          <div class="info-row">
+            <span class="label">Statut</span>
+            <span id="watcherStatus" class="status-value">—</span>
+          </div>
+
+          <!-- Watcher controls -->
+          <div class="controls">
+            <button id="startWatcherBtn" class="btn btn-primary">▶ Démarrer</button>
+            <button id="stopWatcherBtn" class="btn btn-danger">■ Arrêter</button>
+          </div>
+
+          <!-- Last events log -->
+          <div class="events-section">
+            <span class="label">Derniers événements</span>
+            <div id="eventLog" class="event-log"></div>
+          </div>
+
+          <!-- Stats summary -->
+          <div class="info-row">
+            <span class="label">Courses envoyées</span>
+            <span id="sentCount" class="stat-value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

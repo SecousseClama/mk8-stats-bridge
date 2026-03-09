@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MMR Overlay</title>
+    <link rel="stylesheet" href="/src/overlay.css" />
+  </head>
+  <body>
+    <div id="overlay" data-dragging="false">
+      <div id="dragHandle" class="drag-zone"></div>
+      <div class="mmr-container">
+        <div class="mmr-row">
+          <span class="mmr-label">MMR</span>
+          <span id="mmrValue" class="mmr-value">—</span>
+        </div>
+        <div class="rank-row">
+          <span id="rankLabel" class="rank-label"></span>
+        </div>
+        <div id="deltaRow" class="delta-row hidden">
+          <span id="deltaValue" class="delta-value"></span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/overlay.ts"></script>
+  </body>
+</html>

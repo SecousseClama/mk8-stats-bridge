@@ -1,0 +1,70 @@
+import json, re, binascii, msgpack, io
+
+# Soit tu charges depuis un fichier JSON:
+# root = json.load(open("playreport.json", "r", encoding="utf-8"))
+# play_report_data = root["play_report_data"]
+
+# Soit tu colles directement:
+play_report_data = [
+        "DE0055A9426567696E54696D65D30000126D384ADDA0A756657273696F6EA5332E302E33A64E6174696F6EA12DA6526163654E6F00A44D6F6465A74F66666C696E65A452756C65A25653A6456E67696E65A53135306363A6436F75727365AC4467635F426162795061726BAB4974656D5061747465726EAA4974656D537769746368B04974656D537769746368466C61677330D7000000000000000800B04974656D537769746368466C61677331D700FFFFFFFFFFFFFFFFAA426174746C6554696D65A12DA3435055A448617264A85465616D4D6F6465A744697361626C65A74B6172744E756D0CB2426567696E416374697665557365724E756D01AE4C6F63616C506C617965724E756D01A8446C63537461746503A8446C635368617265A12DAC4F6E6C696E65436F7572736500AA436F6E74726F6C6C6572A94E5846756C6C6B6579A6447269766572A54D6172696FA4426F6479A54B5F537464A454697265A3537464A457696E67A3537464A45465616DA44E6F6E65AC496E7465726E65744D6F6465A12DA7436F6D70654964D7000000000000000000A9426567696E5261746500AB476174686572696E67494400AC52616E6B486973746F727931D700000000000001112CAC52616E6B486973746F727932D7000000000000000000AC46696E697368526561736F6EA646696E697368A7456E6454696D65D30000126D384ADE11A544726966740EAA4D696E69547572626F3100AA4D696E69547572626F320EAA4D696E69547572626F3300AA4A756D70416374696F6E00AB4A7567656D52657363756500A7436F696E4E756D0AAC52756E54696D654672616D65D10E85AD4779726F54696D654672616D6500AF41737369737454696D654672616D65D10E85B24175746F416363656C54696D654672616D6500B053686F774D617054696D654672616D65D10E85AA4761696E506F696E747300AA4C6F7365506F696E747300A452616E6B01A757696E4C6F7365A44E6F6E65A6506F696E74730FA957696E4E6174696F6EA12DAA447261774E6174696F6EA12DAA4C6F73654E6174696F6EA12DAD48616E6448656C64526174696FCB0000000000000000AA546F79436F6E4D6F646500A94572726F72436F6465A12DA84170704572726F72A12DB0456E64416374697665557365724E756D01A7456E645261746500A5525454303000A5525454303100A5525454303200A5525454303300A5525454303400A5525454303500A5525454303600A5525454303700A5525454303800A5525454303900A5525454313000A5525454313100A5525454313200A5525454313300A5525454313400A5525454313500A5525454313600A5525454313700A5525454313800A5525454313900A77274745F6D617800A77274745F6D696E00A77274745F61766500A5437261736800AF44697374616E636546726F6D546F70CB0000000000000000",
+        "6D6174636800"
+]
+
+def flatten(items):
+    """Aplati récursivement list/tuple jusqu’à obtenir une liste de scalaires."""
+    out = []
+    for it in items:
+        if isinstance(it, (list, tuple)):
+            out.extend(flatten(it))
+        else:
+            out.append(it)
+    return out
+
+def clean_hex(x):
+    # accepte str ou bytes
+    if isinstance(x, bytes):
+        x = x.decode("utf-8", errors="ignore")
+    if not isinstance(x, str):
+        raise TypeError(f"play_report_data contient un type inattendu: {type(x).__name__} -> {x!r}")
+    x = re.sub(r"\s+", "", x)
+    if x.startswith(("0x", "0X")):
+        x = x[2:]
+    return x
+
+def is_hex(s: str) -> bool:
+    return len(s) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]*", s) is not None
+
+flat = flatten(play_report_data)
+print("Éléments après flatten:", len(flat))
+print("Types présents:", sorted({type(x).__name__ for x in flat}))
+
+chunks = [clean_hex(x) for x in flat if x not in (None, "")]
+bad = [i for i,c in enumerate(chunks) if not is_hex(c)]
+if bad:
+    i = bad[0]
+    raise SystemExit(f"Chunk non-hex (index {i}) début={chunks[i][:80]!r}")
+
+payload = b"".join(binascii.unhexlify(c) for c in chunks)
+print("Payload bytes:", len(payload), "head:", payload[:16].hex())
+
+u = msgpack.Unpacker(io.BytesIO(payload), raw=False, strict_map_key=False)
+objs = list(u)
+print("Objets msgpack:", len(objs), "Types:", [type(o).__name__ for o in objs])
+
+if not objs:
+    raise SystemExit("0 objet msgpack -> payload vide/invalid/tronqué")
+
+def json_safe(o):
+    if isinstance(o, dict):
+        return {json_safe(k): json_safe(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [json_safe(x) for x in o]
+    if isinstance(o, bytes):
+        try:
+            return o.decode("utf-8")
+        except UnicodeDecodeError:
+            return "0x" + o.hex()
+    return o
+
+report = objs[0]
+print(json.dumps(json_safe(report), indent=2, ensure_ascii=False))
