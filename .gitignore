@@ -15,6 +15,7 @@ mk8-client-tauri/src-tauri/target/
 .env
 .env.local
 .env.*.local
+mk8-client-tauri/watcher.config.json
 
 # Logs
 *.log
